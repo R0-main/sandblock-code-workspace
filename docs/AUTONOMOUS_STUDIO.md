@@ -118,6 +118,11 @@ API takes only Roblox's own OAuth.
 
 ### 5. Analytics and updates
 
+**Current for the two weeks after a launch** ([SB-049](DECISIONS.md#sb-049--a-live-ops-planner-plans-the-two-weeks-after-a-games-launch-switched-on-per-game)):
+each Conductor game's Live ops Planner, switched on per game, plans its daily
+checks, bug sweeps, thumbnail readings and reviews as dated tasks, and turns what
+it finds into fix tasks for the team. The rest of this section is target.
+
 - Every day, an agent reads the game's stats (Open Cloud Analytics Query API:
   DAU, revenue, D1/D7 retention, funnel steps) and the funnel in particular. It
   looks for what to improve and adds proposals to the game's backlog.

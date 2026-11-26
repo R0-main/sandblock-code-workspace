@@ -1960,3 +1960,38 @@ carried over (Run a Dino Shop!'s checkout was busy with hand work). The shared
 skills were not edited: the taste digests list about 170 missing calls for
 Romain to accept. Rollback: the tag `before-2026-11-20-quality-pass` in both
 repositories.
+
+## SB-049 — A Live ops Planner plans the two weeks after a game's launch, switched on per game
+
+**Status:** Accepted (2026-11-26).
+
+Romain (2026-11-26): « pour chaque jeu du conductor, j'aimerais qu'il y ait un agent
+qui planifie pour les 2 prochaines semaines après le lancement du jeu les choses à
+faire, c'est-à-dire tester les miniatures, check les analytics, check les bugs et les
+fixe lui-même », then « c'est plutôt juste Live ops Planner (et on active ou pas cet
+agent) ».
+
+- **The launch.** The Conductor reads each game's universe on Open Cloud every 10
+  minutes (the game's `GROUP_API_KEY`, else the group key in
+  `~/.sandblock-conductor/env`). A game seen private, then public, launched then.
+- **The switch.** Each game's page has a « Live ops Planner » switch, off until the
+  board turns it on. On, the follow-up starts at the launch, or that day for a game
+  already public; off, its days still to come wait.
+- **The plan.** The team's `launch` role, `live-ops-planner` in the boilerplate
+  (Sonnet, Opus for the plan and the reviews), gets `LANCEMENT-plan` in the part
+  `Lancement` and writes the 14 days as tasks dated with `notBefore`: a first check
+  three hours after the launch, a daily check, bug sweeps on J+2 and J+10, the
+  thumbnails on J+2, reviews of the numbers on J+3, J+7 and J+14 (the last one asks
+  the board to continue, maintain or stop). Each day is told what the days before it
+  found.
+- **It reads, the team fixes, the board publishes.** A bug becomes a fix task for its
+  trade, with its usual review and integration, then a Lead dev publication task
+  that runs the playtest suite and asks the board (SB-045). Prices, spending, the
+  Home thumbnail set (the home-recs agent's) and the GDD stay the board's.
+- What it reads and how: the shared skill `roblox-launch-followup`.
+
+Tested on a copy of Stop The Volcano with its real Creator Hub data: the plan wrote
+18 dated days and found a live bug (the 64 AnimationTrack limit, about 2 800 times
+on 2026-11-24) with its fix and publication tasks; the first daily check read the
+day right. Live in `sandblock-conductor` a301f0b, the boilerplate 081a87a and
+`sandblock-skills` f2540a7; carried into the six Conductor games, every switch off.
