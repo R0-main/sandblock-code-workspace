@@ -1560,6 +1560,36 @@ the universe's scopes), paid badges, subscriptions and pricing tools,
 alerts, immersive ads, matchmaking and experiments — each pinned the same
 way before it is offered.
 
+**2026-11-27 — the Creator Hub's new pages, and a weekly watch.** Romain
+noticed Creator Hub features the actions did not cover (« y'a des nouvelles
+fonctionnalités mais notre mcp creatorhub actions ne les prend pas ») and
+asked for them, then for an agent that adds new ones every week, which he
+validates on Discord or in the QG.
+
+- **Added** (`sandblock-code` `feat/creator-hub-new-actions`, pinned from the
+  Creator Hub's code and network, run on the sandbox and read back the same
+  day): pass free trials, promotional text, the Shop (list, move, new
+  category), Managed Pricing (read), Quick Words, Configs read by
+  ConfigService (publishing and restoring wait for a human), servers with
+  their region, image translation per language, audience and early testers
+  (read), rule violations (read), referral rewards (read), and **bans**: the
+  Creator Hub now reaches Open Cloud's user restrictions with the session
+  (`apis.roblox.com/user/cloud/v2/...`), so banning no longer needs a key. A
+  ban waits for a human; lifting one does not. What could not be run is
+  listed as unavailable with the reason (adding early testers: no eligible
+  test account; Managed Pricing changes: Roblox blocks them until
+  2027-01-04; leaderboards and other Config-backed pages; appeals).
+- **The weekly watch** (`~/sandblock/creator-hub-watch`, Monday 10:00): it
+  re-reads the Creator Hub's operations, compares them with last week's, and
+  reads the DevForum announcements. With nothing new for games it stops
+  quietly. Otherwise an agent (`claude -p`, Opus) pins and verifies the new
+  operations on the sandbox only, adds them with tests on a branch of
+  `sandblock-code`, and the branch comes to Romain as one card, in his DM
+  and in the QG's « À toi », with **Approuver** (the branch is pushed to
+  `main`, rebased and re-tested first if `main` moved) and **Refuser**. One
+  proposal at a time. The bot and the QG only relay the click to the tool's
+  CLI, as for the library's cards.
+
 
 ## SB-042 — The Conductor runs every game; Paperclip is dropped
 
