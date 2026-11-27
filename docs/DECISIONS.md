@@ -1995,3 +1995,45 @@ Tested on a copy of Stop The Volcano with its real Creator Hub data: the plan wr
 on 2026-11-24) with its fix and publication tasks; the first daily check read the
 day right. Live in `sandblock-conductor` a301f0b, the boilerplate 081a87a and
 `sandblock-skills` f2540a7; carried into the six Conductor games, every switch off.
+
+## SB-050 — Every number about our games is kept in one database, with a journal of everything that changed
+
+**Status:** Accepted (2026-11-27), phase 1 built.
+
+Romain (2026-11-27): « une grosse database de toutes les datas des jeux et les data
+externes potentielles afin d'avoir un dataset d'exception », to choose what to make,
+improve live games, feed the agents and measure production, and « voir vraiment tous les
+effets des MAJ sur les stats, les effets des events, des petits changements ». Our games
+are tracked « même s'il n'y a pas de joueurs ».
+
+- **Where.** `~/sandblock/sandblock-data`, its own repository: a DuckDB file on the main
+  PC, read with SQL. Summaries go to the dashboard (Supabase) later, raw data stays local.
+- **Our games (phase 1).** Each morning, about sixty Creator Hub metrics per game with
+  their breakdowns, exact values, re-reading the days Roblox still revises; written
+  reviews; each hour, the public page (players, visits, favourites, votes, title, icon,
+  thumbnails, game passes and prices). `--backfill` reads as far back as Roblox keeps
+  each metric (four years for most, thirty days for thumbnails, which is why they are
+  saved daily).
+- **The journal.** Every dated change in one table: publishes (Open Cloud versions),
+  merges and commits, finished Conductor tasks, public page changes, Home thumbnails
+  going live, and hand notes for what git never sees (events, ads, a YouTuber's video).
+  `sandblock-data effect` compares the days after a change with the days before and
+  says whether the gap is outside the game's usual noise, listing the other changes of
+  the same window.
+- **How the Creator Hub is read.** Through Sandblock Code's analytics server, never by
+  new Roblox calls: its `creator_query_metric`, `creator_list_values` and
+  `creator_player_feedback` take `format: json` (branch `feat/creator-json`), since the
+  markdown answer rounds values and shows 31 buckets. The daily run starts that server
+  on its own, over stdio, with the stats account's cookie read in memory from the
+  workspace `.env` (as playtest-mcp does): no game window to open, works with the app
+  closed. `--app` goes through each game's MCP in the app instead (SB-017's path).
+- **Production.** Conductor runs (task, feature, role, model, time, tokens) are copied
+  daily, to price features from what they really cost.
+- **Later.** Phase 2: the whole Roblox market hourly from the public APIs (every
+  experience above about 50 players, page changes, badge counts as a funnel proxy),
+  RoTrends only to backfill history. Phase 3: a read-only MCP for the agents and the
+  dashboard pages.
+
+Roblox rules the catalogue did not say, found on the first run: `CurrencyType` is a
+filter only for economy metrics, funnels break down by `FunnelStep` only, `PlaceVersion`
+needs `Place`, `ThumbnailAsset` has no value list.
