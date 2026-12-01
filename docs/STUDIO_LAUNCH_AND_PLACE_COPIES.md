@@ -329,10 +329,17 @@ transfer_model_between_places({
   attribute under the destination, never by its path, so two subagents
   inserting a `House` under the same parent do not collide. The attribute is
   removed once setup succeeds.
-- **All or nothing.** The setup runs inside a ChangeHistoryService recording.
+- **All or nothing.** The setup runs inside a ChangeHistoryService recording of
+  its own, after the `execute_luau` call that carried it has returned: StudioMCP
+  holds a recording during every call, and Studio gives out one at a time
+  (measured 2026-12-01; until then every setup failed). The gateway collects the
+  answer with the calls that follow.
   If it raises, the recording is cancelled, the inserted instance is removed,
   and the tool answers `setup_failed` with the Luau error. The destination is
   left as it was before the transfer.
+- **No yielding.** A setup that yields (`task.wait`, `WaitForChild`, an
+  `...Async` call) is stopped and undone: cancelling the recording would also
+  take back what another agent or a person changed in the place meanwhile.
 - **One at a time per destination.** Transfers into the same place run one at a
   time from insertion through setup, so two subagents' setups never interleave.
 - **Availability.** A transfer with `setupLuau` checks that StudioMCP is bound
@@ -449,8 +456,10 @@ No credential is ever passed on the command line: Studio uses its own sign-in.
 3. `game.Name` of a Studio opened on a local file is that file's name.
 4. A copy Studio can publish the transfer package under the destination's owner
    (`AssetService:CreateAssetAsync` with an explicit creator).
-5. `ChangeHistoryService:FinishRecording(…, Cancel)` reverts a setup that raised
-   when it runs through `execute_luau`.
+5. **Settled 2026-12-01.** `ChangeHistoryService:FinishRecording(…, Cancel)`
+   reverts a setup that raised, provided the setup runs after the `execute_luau`
+   call has returned. Tried on the sandbox place: success, error, three forms of
+   yielding, and a setup that destroys `model`.
 6. StudioMCP lists copy Studios and binds each one by fingerprint, and a plugin
    can set an attribute on the DataModel (`game:SetAttribute`).
 
