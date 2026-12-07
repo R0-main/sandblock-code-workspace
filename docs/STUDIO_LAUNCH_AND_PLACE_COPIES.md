@@ -114,7 +114,8 @@ Failures are structured, like the transfer tools:
 | `roblox_account_missing` | No usable Roblox account is connected in Sandblock Code. |
 | `roblox_refused` | Roblox refused the version listing or download (permission, missing place). |
 | `version_not_found` | The requested version does not exist. |
-| `copy_limit` | The project already has its maximum number of live copies (four). |
+| `copy_limit` | The project already has its maximum number of live copies (four to twelve, by the PC's memory). |
+| `memory_low` | The PC has under 6 GB of memory free, counting the copies still opening. |
 
 ## Copies
 
@@ -154,8 +155,15 @@ is the only way to start from an exact snapshot.
 - **Lifecycle.** A copy ends with `close_place_copy`, when its Studio exits,
   when its project window closes, or when the app quits. Its Studio process is
   stopped and its file deleted. Anything not transferred out is lost by design.
-- **Limits.** Four live copies per project. Each Studio uses one to three
-  gigabytes of memory.
+- **Limits.** Live copies per project follow the PC's memory: four up to
+  20 GB, then one per 5 GB, at most twelve (32 GB → 6, 64 GB → 12;
+  `copyLimitFor` in `desktop/electron/placeCopies.ts`). The real bound is the
+  free memory: a new copy or scratch place is refused (`memory_low`) while
+  Windows has under 6 GB available, each copy still downloading or not yet
+  connected counted as 3 GB already taken. Every Studio on the PC weighs on
+  that, a copy or not. Each Studio uses two to six gigabytes (2026-12-07,
+  after pc-corp went to 64 GB and WSL ran out of memory beside two Studios on
+  16 GB).
 - **Files.** Copies live under the app's user data directory, in
   `place-copies/<projectId>/`, never in a game repository.
 
@@ -263,7 +271,8 @@ close_scratch_place({ place: "scratch-a1b2" }) → Studio stopped, file deleted
   or when the app quits; that stops the Studio and deletes the file. Closing a
   project's window leaves scratch places alone.
 
-  At most four are live at once, counted apart from every project's copies.
+  As many are live at once as a project's copies (four to twelve), counted
+  apart from every project's copies, under the same free-memory check.
   Files live under the app's user data directory, in
   `place-copies/sandblock-scratch/`, and leftovers from a crash are swept like
   copies.
